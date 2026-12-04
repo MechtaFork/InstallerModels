@@ -143,8 +143,8 @@
       ]
     },
     "clipvision": {
-      "title": "CLIP ViT-H-14 vision encoder (no saved workflow uses it)",
-      "title_ru": "CLIP ViT-H-14 - кодировщик картинок, воркфлоу его не просит",
+      "title": "CLIP ViT-H-14 - only for IP-Adapter (an image as a prompt); no saved workflow needs it",
+      "title_ru": "CLIP ViT-H-14 - нужен только для IP-Adapter (картинка как подсказка); сохранённым воркфлоу не нужен",
       "workflow": null,
       "files": [
         {

@@ -1936,12 +1936,17 @@ class ОкноНаВремя:
 def окно_согласовано(app):
     """Инварианты окна, которые обязаны держаться после любого шага."""
     качаем = app.running()
-    замок = [app.root_edit, app.browse_button, app.remove_button, *app.pick_buttons,
+    замок = [app.root_edit, app.browse_button, *app.pick_buttons,
              *(r.box for r in app.rows.values())]
     открыто = {w.isEnabled() for w in замок}
     assert len(открыто) == 1, "замок закрыл только часть кнопок выбора"
-    if not качаем:
-        assert app.download_button.isEnabled(), "«Скачать» заперта, хотя ничего не качается"
+    выбрано = bool(app.chosen_keys())
+    if качаем:
+        assert not app.remove_button.isEnabled(), "«Удалить выбранное» жива посреди закачки"
+    else:
+        # 2.2.1: «Скачать выбранное» и «Удалить выбранное» живы ровно тогда, когда что-то выбрано
+        assert app.download_button.isEnabled() == выбрано, "«Скачать выбранное» не по выбору"
+        assert app.remove_button.isEnabled() == выбрано, "«Удалить выбранное» не по выбору"
         assert not app.cancel_button.isEnabled(), "«Отмена» жива, хотя качать нечего"
         assert открыто == {True}, "выбор заперт, хотя ничего не качается"
     assert app.chosen_keys() == [k for k, r in app.rows.items() if r.box.isChecked()]
@@ -3013,6 +3018,69 @@ for check in tests_props.CASES:
 HERE = Path(__file__).resolve().parent
 TMP = Path(tempfile.mkdtemp(prefix="installer-tests-"))
 URL = None
+
+
+def _яркость(hexc):
+    c = [int(hexc.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def _контраст(a, b):
+    la, lb = sorted((_яркость(a), _яркость(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+@case
+def labels_are_readable_in_light_and_dark_windows():
+    """2.2.1, чек-лист 25.10: «не установлено» и «свободно на диске» серым на тёмном почти не читались.
+    Каждый цвет подписи - не ниже 4,5:1 к фону окна своей темы Windows."""
+    gui = gui_модуль()
+    for name in (gui.GREEN, gui.AMBER, gui.GREY, gui.RED):
+        for фон in ("#ffffff", "#f3f3f3", "#f0f0f0"):
+            assert _контраст(gui.tone(name, dark=False), фон) >= 4.5, (name, фон)
+        for фон in ("#000000", "#1c1c1c", "#202020", "#2b2b2b"):
+            assert _контраст(gui.tone(name, dark=True), фон) >= 4.5, (name, фон)
+    assert len({gui.tone(n, dark=False) for n in gui.TONES}) == 4, "у состояний разные цвета"
+
+
+@case
+def progress_bars_show_a_track_and_a_percent():
+    """2.2.1: полосы «файл» и «всего» - с процентом внутри и не тоньше 20 px."""
+    root = TMP / "gui-bars"
+    root.mkdir(exist_ok=True)
+    with ОкноНаВремя(root) as (app, _):
+        for bar in (app.file_bar, app.total_bar):
+            assert bar.isTextVisible() and "%p" in bar.format(), bar.format()
+            assert bar.height() >= 20, bar.height()
+            bar.setValue(500)
+            assert bar.text().startswith("50"), bar.text()
+
+
+@case
+def download_and_remove_are_off_until_something_is_picked():
+    """2.2.1: «Скачать выбранное» и «Удалить выбранное» не живые, пока ничего не отмечено, и с подсказкой."""
+    root = TMP / "gui-pick"
+    root.mkdir(exist_ok=True)
+    with ОкноНаВремя(root) as (app, _):
+        app.select(False)
+        assert not app.download_button.isEnabled() and not app.remove_button.isEnabled()
+        assert "отметь" in app.download_button.toolTip()
+        next(iter(app.rows.values())).set_picked(True)
+        app.update_selection()
+        assert app.download_button.isEnabled() and app.remove_button.isEnabled()
+        assert app.download_button.toolTip() == ""
+        app.select(False)
+        assert not app.download_button.isEnabled()
+
+
+@case
+def clip_title_says_what_it_is_for():
+    """2.2.1: подпись CLIP говорила «воркфлоу его не просит» - зачем тогда он в списке? Теперь - для чего нужен."""
+    m = json.loads((Path(__file__).parent / "models.json").read_text(encoding="utf-8"))
+    g = m["groups"]["clipvision"]
+    assert "нужен только для" in g["title_ru"] and "only for" in g["title"]
+    assert "не просит" not in g["title_ru"]
 
 
 def main():
