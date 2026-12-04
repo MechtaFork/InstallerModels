@@ -3,6 +3,15 @@
 What changed for the user in each release. The full text of each release, in English and
 Russian, is on the [releases page](https://github.com/ALEXalesha/InstallerModels/releases).
 
+## 2.2.1 - not released - Readable labels, real progress bars, buttons that wait for a choice
+
+- "не установлено", "свободно на диске" and the other status labels were grey or amber at about 3:1 and almost vanished on a dark window. Each colour now has a light and a dark variant, both at least 4.5:1 against the window (WCAG AA).
+- The "файл" and "всего" bars were thin lines with no number. They are now 20 px bars with a track and the percent inside.
+- "Скачать выбранное" and "Удалить выбранное" are off while nothing is ticked, with a tooltip saying to tick models first.
+- The CLIP ViT-H-14 entry said "no workflow asks for it", which raised the question why it is listed. It now says what it is for: IP-Adapter, an image used as a prompt.
+
+Laws: 93 (4 new), 6 planted bugs in `tools/mutate.py`.
+
 ## 2.2.0 - 2026-09-24 - The window opens where and how large it was closed, maximized too
 
 - The geometry is saved when the window closes and restored at the next start. A damaged value, or a window whose title bar would not be on any screen, gives the default size.
