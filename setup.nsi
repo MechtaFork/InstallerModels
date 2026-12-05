@@ -12,7 +12,7 @@ Unicode true
 
 !include "version.nsh"   ; APP, VERSION, WINTITLE - создаётся build.py
 
-!define PUBLISH "ALEXaloysha"
+!define PUBLISH "MechtaFork"
 !define REGKEY  "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 
 !include "MUI2.nsh"
