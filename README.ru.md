@@ -6,9 +6,9 @@
 
 **Возвращает модели ComfyUI обратно на диск: качает с Hugging Face напрямую, с докачкой после обрыва, проверкой размера и sha256. 15 файлов на 95.4 ГиБ, разложенных по группам под конкретные воркфлоу. Свои модели добавляются ссылкой - размер, контрольную сумму и настройки программа спрашивает у Hugging Face сама.**
 
-[Скачать для Windows](https://github.com/ALEXalesha/InstallerModels/releases/latest) &nbsp;·&nbsp; [English version of this file](README.md)
+[Скачать для Windows](https://github.com/MechtaFork/InstallerModels/releases/latest) &nbsp;·&nbsp; [English version of this file](README.md)
 
-[![Status](https://img.shields.io/badge/status-stable-brightgreen)](#) [![Release](https://img.shields.io/github/v/release/ALEXalesha/InstallerModels)](https://github.com/ALEXalesha/InstallerModels/releases/latest) [![CI](https://github.com/ALEXalesha/InstallerModels/actions/workflows/ci.yml/badge.svg)](https://github.com/ALEXalesha/InstallerModels/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![PySide6](https://img.shields.io/badge/PySide6-41CD52?logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Status](https://img.shields.io/badge/status-stable-brightgreen)](#) [![Release](https://img.shields.io/github/v/release/MechtaFork/InstallerModels)](https://github.com/MechtaFork/InstallerModels/releases/latest) [![CI](https://github.com/MechtaFork/InstallerModels/actions/workflows/ci.yml/badge.svg)](https://github.com/MechtaFork/InstallerModels/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)](https://www.python.org/) [![PySide6](https://img.shields.io/badge/PySide6-41CD52?logo=qt&logoColor=white)](https://doc.qt.io/qtforpython-6/) [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=claude&logoColor=white)](https://claude.com/claude-code)
 
 Код, тесты и документация этого проекта написаны Claude (Anthropic) в Claude Code. Идеи, проверка и решения - Алексей.
 
