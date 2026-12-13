@@ -68,12 +68,25 @@ from core import (
 
 UNITS_RU = {"B": "Б", "KiB": "КиБ", "MiB": "МиБ", "GiB": "ГиБ", "TiB": "ТиБ"}
 
-# Цвета подобраны так, чтобы читаться и в светлой, и в тёмной теме Windows:
-# Qt сам переключает тему окна, а эти подписи красятся отдельно.
-GREEN = "#2e9d5b"
-AMBER = "#d08a00"
-GREY = "#8a8a8a"
-RED = "#d0342c"
+# Цвета подписей - пара на светлую и тёмную тему Windows (2.2.1, чек-лист 25.10: «не установлено» и
+# «свободно на диске» серым #8a8a8a на тёмном почти не читались, зелёный и янтарный на светлом - тоже).
+# Каждый цвет - не ниже 4,5:1 (WCAG AA) к фону окна своей темы; какой брать, решает фон окна сейчас.
+GREEN, AMBER, GREY, RED = "green", "amber", "grey", "red"
+TONES = {
+    GREEN: ("#1e7a44", "#5ad08c"),
+    AMBER: ("#8a5a00", "#f0b24a"),
+    GREY: ("#575757", "#b4b4b4"),
+    RED: ("#b02a23", "#ff7a72"),
+}
+
+
+def tone(name, dark=None):
+    """Цвет подписи по имени для текущей темы окна (или явно для светлой/тёмной)."""
+    if dark is None:
+        from PySide6.QtWidgets import QApplication
+        dark = QApplication.palette().window().color().lightness() < 128
+    light_c, dark_c = TONES[name]
+    return dark_c if dark else light_c
 
 STATE_LABEL = {
     "installed": ("установлено", GREEN),
@@ -103,7 +116,7 @@ def eta_text(seconds):
 
 def paint(label, text, colour=None):
     label.setText(text)
-    label.setStyleSheet(f"color: {colour};" if colour else "")
+    label.setStyleSheet(f"color: {tone(colour)};" if colour else "")
 
 
 class dialogs:
@@ -290,7 +303,11 @@ class App(QMainWindow):
         for bar in (self.file_bar, self.total_bar):
             bar.setRange(0, 1000)
             bar.setValue(0)  # новая полоска у Qt стоит на -1, «ни одного значения»
-            bar.setTextVisible(False)
+            # 2.2.1 (чек-лист 25.10): тонкая линия без процента не читалась как прогресс - теперь полоса с
+            # дорожкой и процентом внутри.
+            bar.setTextVisible(True)
+            bar.setFormat("%p %")
+            bar.setMinimumHeight(20)
         self.speed_label = QLabel()
         paint(self.speed_label, "", GREY)
         bars.addWidget(self.speed_label, 3, 0, 1, 2)
@@ -522,6 +539,8 @@ class App(QMainWindow):
         # Добавление правит манифест, а очередь в потоке собрана по старому:
         # пока качаем, добавлять нельзя.
         self.lock_adding(running or self.adding)
+        if not running and hasattr(self, "download_button"):
+            self.update_selection()       # «Скачать/Удалить выбранное» - по выбору, а не просто «живые»
 
     def copy(self, text):
         # Qt при выходе сам отдаёт буфер обмена системе (OleFlushClipboard), так
@@ -564,6 +583,14 @@ class App(QMainWindow):
         return [key for key, row in self.rows.items() if row.picked]
 
     def update_selection(self):
+        # 2.2.1 (чек-лист 25.10): «Скачать выбранное» и «Удалить выбранное» не живые, когда ничего не выбрано.
+        picked = bool(self.chosen_keys())
+        if not self.running():
+            self.download_button.setEnabled(picked)
+            self.remove_button.setEnabled(picked)
+        tip = "" if picked else "Сначала отметь модели галочками"
+        self.download_button.setToolTip(tip)
+        self.remove_button.setToolTip(tip)
         root = self.current_root()
         if not root.is_dir():
             self.picked_label.setText("")
@@ -814,9 +841,8 @@ class App(QMainWindow):
             pass
 
     def finish_job(self, failed, cancelled):
-        self.lock_controls(False)
-        self.download_button.setEnabled(True)
         self.cancel_button.setEnabled(False)
+        self.lock_controls(False)
         self.speed_label.setText("")
         self.file_bar.setValue(0)
         self.refresh()
